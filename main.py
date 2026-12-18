@@ -46,26 +46,25 @@ def monotone(block, stride, sr, sc, er, ec):
         row = block[base:base + width].translate(OPEN_BYTE)
         open_bits = int.from_bytes(row, "big")
         reach &= open_bits
-        if reach:
-            # Propagate sideways toward E through open cells by binary
-            # lifting: run_k marks landing cells whose k cells back to
-            # the seed are all open, so a jump of k never crosses a wall.
-            run = open_bits
-            k = 8
-            if dc > 0:  # toward larger columns is toward smaller bits
-                while k <= 8 * width:
-                    reach |= (reach >> k) & run
-                    run &= run >> k
-                    k <<= 1
-            else:
-                while k <= 8 * width:
-                    reach |= (reach << k) & run
-                    run &= run << k
-                    k <<= 1
-            if r == er:
-                return bool(reach & target)
-        elif r == er:
+        if not reach:
             return False
+        # Propagate sideways toward E through open cells by binary
+        # lifting: run_k marks landing cells whose k cells back to
+        # the seed are all open, so a jump of k never crosses a wall.
+        run = open_bits
+        k = 8
+        if dc > 0:  # toward larger columns is toward smaller bits
+            while k <= 8 * width:
+                reach |= (reach >> k) & run
+                run &= run >> k
+                k <<= 1
+        else:
+            while k <= 8 * width:
+                reach |= (reach << k) & run
+                run &= run << k
+                k <<= 1
+        if r == er:
+            return bool(reach & target)
         r += dr
 
 
